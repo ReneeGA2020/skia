@@ -46,6 +46,7 @@ SK_C_API bool gr_direct_context_submit(gr_direct_context_t* context, bool syncCp
 SK_C_API void gr_direct_context_flush_and_submit(gr_direct_context_t* context, bool syncCpu);
 SK_C_API void gr_direct_context_flush_image(gr_direct_context_t* context, const sk_image_t* image);
 SK_C_API void gr_direct_context_flush_surface(gr_direct_context_t* context, sk_surface_t* surface);
+SK_C_API bool gr_direct_context_flush_surface_vulkan(gr_direct_context_t* context, sk_surface_t* surface, uint32_t imageLayout, uint32_t queueFamilyIndex);
 SK_C_API void gr_direct_context_reset_context(gr_direct_context_t* context, uint32_t state);
 SK_C_API void gr_direct_context_dump_memory_statistics(const gr_direct_context_t* context, sk_tracememorydump_t* dump);
 SK_C_API void gr_direct_context_free_gpu_resources(gr_direct_context_t* context);
@@ -87,6 +88,8 @@ SK_C_API int gr_backendtexture_get_height(const gr_backendtexture_t* texture);
 SK_C_API bool gr_backendtexture_has_mipmaps(const gr_backendtexture_t* texture);
 SK_C_API gr_backend_t gr_backendtexture_get_backend(const gr_backendtexture_t* texture);
 SK_C_API bool gr_backendtexture_get_gl_textureinfo(const gr_backendtexture_t* texture, gr_gl_textureinfo_t* glInfo);
+SK_C_API bool gr_backendtexture_get_vk_imageinfo(const gr_backendtexture_t* texture, gr_vk_imageinfo_t* vkInfo);
+SK_C_API void gr_backendtexture_set_vk_image_layout(gr_backendtexture_t* texture, uint32_t imageLayout);
 
 
 // GrBackendRenderTarget
@@ -106,6 +109,8 @@ SK_C_API int gr_backendrendertarget_get_samples(const gr_backendrendertarget_t* 
 SK_C_API int gr_backendrendertarget_get_stencils(const gr_backendrendertarget_t* rendertarget);
 SK_C_API gr_backend_t gr_backendrendertarget_get_backend(const gr_backendrendertarget_t* rendertarget);
 SK_C_API bool gr_backendrendertarget_get_gl_framebufferinfo(const gr_backendrendertarget_t* rendertarget, gr_gl_framebufferinfo_t* glInfo);
+SK_C_API bool gr_backendrendertarget_get_vk_imageinfo(const gr_backendrendertarget_t* rendertarget, gr_vk_imageinfo_t* vkInfo);
+SK_C_API void gr_backendrendertarget_set_vk_image_layout(gr_backendrendertarget_t* rendertarget, uint32_t imageLayout);
 
 // Drives completion of asynchronous work (e.g. sk_image/sk_surface_async_rescale_and_read_pixels)
 // on the Ganesh backend. A submit must also occur to guarantee a finite time before callbacks fire.
