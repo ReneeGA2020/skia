@@ -15,6 +15,7 @@
 #include "include/gpu/ganesh/vk/GrVkBackendSurface.h"
 #include "include/gpu/ganesh/vk/GrVkDirectContext.h"
 #include "include/gpu/vk/VulkanMemoryAllocator.h"
+#include "include/gpu/vk/VulkanMutableTextureState.h"
 #include "src/gpu/GpuTypesPriv.h"
 #include "src/gpu/vk/vulkanmemoryallocator/VulkanMemoryAllocatorPriv.h"
 #endif
@@ -192,6 +193,21 @@ void gr_direct_context_flush_surface(gr_direct_context_t* context, sk_surface_t*
     SK_ONLY_GPU(AsGrDirectContext(context)->flush(AsSurface(surface), GrFlushInfo()));
 }
 
+bool gr_direct_context_flush_surface_vulkan(gr_direct_context_t* context, sk_surface_t* surface, uint32_t imageLayout, uint32_t queueFamilyIndex) {
+#if defined(SK_GANESH) && SK_VULKAN
+    auto* directContext = AsGrDirectContext(context);
+    auto* skSurface = AsSurface(surface);
+    if (directContext->abandoned() || directContext->backend() != GrBackendApi::kVulkan ||
+        skSurface->recordingContext() != directContext) {
+        return false;
+    }
+    auto state = skgpu::MutableTextureStates::MakeVulkan(static_cast<VkImageLayout>(imageLayout), queueFamilyIndex);
+    return directContext->flush(skSurface, GrFlushInfo(), &state).fSuccess;
+#else
+    return false;
+#endif
+}
+
 void gr_direct_context_reset_context(gr_direct_context_t* context, uint32_t state) {
     SK_ONLY_GPU(AsGrDirectContext(context)->resetContext(state));
 }
@@ -322,6 +338,14 @@ bool gr_backendtexture_get_gl_textureinfo(const gr_backendtexture_t* texture, gr
     return SK_ONLY_GPU(GrBackendTextures::GetGLTextureInfo(*AsGrBackendTexture(texture), AsGrGLTextureInfo(glInfo)), false);
 }
 
+bool gr_backendtexture_get_vk_imageinfo(const gr_backendtexture_t* texture, gr_vk_imageinfo_t* vkInfo) {
+    return SK_ONLY_VULKAN(GrBackendTextures::GetVkImageInfo(*AsGrBackendTexture(texture), AsGrVkImageInfo(vkInfo)), false);
+}
+
+void gr_backendtexture_set_vk_image_layout(gr_backendtexture_t* texture, uint32_t imageLayout) {
+    SK_ONLY_VULKAN(GrBackendTextures::SetVkImageLayout(AsGrBackendTexture(texture), static_cast<VkImageLayout>(imageLayout)));
+}
+
 
 // GrBackendRenderTarget
 
@@ -371,4 +395,12 @@ gr_backend_t gr_backendrendertarget_get_backend(const gr_backendrendertarget_t* 
 
 bool gr_backendrendertarget_get_gl_framebufferinfo(const gr_backendrendertarget_t* rendertarget, gr_gl_framebufferinfo_t* glInfo) {
     return SK_ONLY_GPU(GrBackendRenderTargets::GetGLFramebufferInfo(*AsGrBackendRenderTarget(rendertarget), AsGrGLFramebufferInfo(glInfo)), false);
+}
+
+bool gr_backendrendertarget_get_vk_imageinfo(const gr_backendrendertarget_t* rendertarget, gr_vk_imageinfo_t* vkInfo) {
+    return SK_ONLY_VULKAN(GrBackendRenderTargets::GetVkImageInfo(*AsGrBackendRenderTarget(rendertarget), AsGrVkImageInfo(vkInfo)), false);
+}
+
+void gr_backendrendertarget_set_vk_image_layout(gr_backendrendertarget_t* rendertarget, uint32_t imageLayout) {
+    SK_ONLY_VULKAN(GrBackendRenderTargets::SetVkImageLayout(AsGrBackendRenderTarget(rendertarget), static_cast<VkImageLayout>(imageLayout)));
 }
